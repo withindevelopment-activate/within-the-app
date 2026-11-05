@@ -7191,7 +7191,7 @@ def events_table_view(request):
     session_search = request.GET.get("session_id", "")
     visitor_search = request.GET.get("visitor_id", "")
     sort_field = request.GET.get("sort_by", "Distinct_ID")
-    timezone_search = request.GET.get("timezone", "")
+    timezone_search = request.GET.get("timezone_search", "")
     number_search = request.GET.get("number_search", "")
     sleecid = request.GET.get("sleecid", "")
     action = request.GET.get("action", "filter")
