@@ -9777,264 +9777,264 @@ def log_bridge_click(request, params, sleecid, target_url):
 def url_builder(request):
     return render(request, "Demo/url_builder.html", {})
 
-@csrf_exempt
-def sgtm_webhook(request):
-    print("[SGTM WEBHOOK] Incoming request to sGTM webhook endpoint")
+# @csrf_exempt
+# def sgtm_webhook(request):
+#     print("[SGTM WEBHOOK] Incoming request to sGTM webhook endpoint")
 
-    sgtm_token = request.headers.get('X-SGTM-TOKEN')
-    print(f"[SGTM WEBHOOK] Received token: {sgtm_token}")
+#     sgtm_token = request.headers.get('X-SGTM-TOKEN')
+#     print(f"[SGTM WEBHOOK] Received token: {sgtm_token}")
 
-    if sgtm_token != settings.SGTM_WEBHOOK_TOKEN:
-        return JsonResponse({'error': 'Unauthorized'}, status=401)
+#     if sgtm_token != settings.SGTM_WEBHOOK_TOKEN:
+#         return JsonResponse({'error': 'Unauthorized'}, status=401)
 
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Method not allowed'}, status=405)
+#     if request.method != 'POST':
+#         return JsonResponse({'error': 'Method not allowed'}, status=405)
 
-    try:
-        data = json.loads(request.body)
+#     try:
+#         data = json.loads(request.body)
 
-        event_name = data.get('event_name')
-        event_id = data.get('event_id')
-        # event_time = data.get('event_time')
+#         event_name = data.get('event_name')
+#         event_id = data.get('event_id')
+#         # event_time = data.get('event_time')
 
-        user_data = data.get('user_data', {})
+#         user_data = data.get('user_data', {})
 
-        email = user_data.get('email')
+#         email = user_data.get('email')
 
-        phone = user_data.get('phone')
+#         phone = user_data.get('phone')
 
-        page_location = user_data.get('address', {}).get('page_location')
+#         page_location = user_data.get('address', {}).get('page_location')
 
-        custom_data = data.get('custom_data', {})
+#         custom_data = data.get('custom_data', {})
 
-        context = custom_data.get('transaction_id', '')
-
-
-        first_name = user_data.get('first_name')
-        last_name = user_data.get('last_name')
-        user_name = user_data.get('user_name')
+#         context = custom_data.get('transaction_id', '')
 
 
-        client_info = user_data.get('client_info', {})
+#         first_name = user_data.get('first_name')
+#         last_name = user_data.get('last_name')
+#         user_name = user_data.get('user_name')
 
-        click_id = client_info.get('click_id')          
-        sleecid = client_info.get('query_string')
 
-        parsed_params = {k: v[0] for k, v in parse_qs(client_info.get('query_string')).items()}
+#         client_info = user_data.get('client_info', {})
 
-        # 2. Extract specific variables
-        measurement_id    = parsed_params.get('tid', '')
-        client_id         = parsed_params.get('cid', '')
-        user_id           = parsed_params.get('uid', '')
-        session_id        = parsed_params.get('sid', '')
-        page_url          = parsed_params.get('dl', '')
-        referrer          = parsed_params.get('dr', '')
-        currency          = parsed_params.get('cu', '')
-        screen_resolution = parsed_params.get('sr', '')
-        user_region       = parsed_params.get('ur', '')
-        user_language     = parsed_params.get('ul', '')
-        user_address      = parsed_params.get('ep.user_data.address.0.country', '')
+#         click_id = client_info.get('click_id')          
+#         sleecid = client_info.get('query_string')
 
-        def get_utms(url):
-            """Extracts UTM parameters from a given URL into a dictionary."""
-            if not url:
-                return {}
+#         parsed_params = {k: v[0] for k, v in parse_qs(client_info.get('query_string')).items()}
+
+#         # 2. Extract specific variables
+#         measurement_id    = parsed_params.get('tid', '')
+#         client_id         = parsed_params.get('cid', '')
+#         user_id           = parsed_params.get('uid', '')
+#         session_id        = parsed_params.get('sid', '')
+#         page_url          = parsed_params.get('dl', '')
+#         referrer          = parsed_params.get('dr', '')
+#         currency          = parsed_params.get('cu', '')
+#         screen_resolution = parsed_params.get('sr', '')
+#         user_region       = parsed_params.get('ur', '')
+#         user_language     = parsed_params.get('ul', '')
+#         user_address      = parsed_params.get('ep.user_data.address.0.country', '')
+
+#         def get_utms(url):
+#             """Extracts UTM parameters from a given URL into a dictionary."""
+#             if not url:
+#                 return {}
             
-            # Parse the query string from the URL
-            query_string = urlparse(url).query
-            params = {k: v[0] for k, v in parse_qs(query_string).items()}
+#             # Parse the query string from the URL
+#             query_string = urlparse(url).query
+#             params = {k: v[0] for k, v in parse_qs(query_string).items()}
             
-            # Filter only for UTM parameters
-            return {k: v for k, v in params.items() if k.startswith('utm_')}
+#             # Filter only for UTM parameters
+#             return {k: v for k, v in params.items() if k.startswith('utm_')}
         
-        utm_from_referrer = get_utms(referrer)
-        utm_from_page = get_utms(page_url)
+#         utm_from_referrer = get_utms(referrer)
+#         utm_from_page = get_utms(page_url)
 
-        utm_source = utm_from_referrer.get('utm_source') or utm_from_page.get('utm_source')
-        utm_medium = utm_from_referrer.get('utm_medium') or utm_from_page.get('utm_medium')
-        utm_campaign = utm_from_referrer.get('utm_campaign') or utm_from_page.get('utm_campaign')
-        utm_content = utm_from_referrer.get('utm_content') or utm_from_page.get('utm_content')
-        utm_term = utm_from_referrer.get('utm_term') or utm_from_page.get('utm_term')
+#         utm_source = utm_from_referrer.get('utm_source') or utm_from_page.get('utm_source')
+#         utm_medium = utm_from_referrer.get('utm_medium') or utm_from_page.get('utm_medium')
+#         utm_campaign = utm_from_referrer.get('utm_campaign') or utm_from_page.get('utm_campaign')
+#         utm_content = utm_from_referrer.get('utm_content') or utm_from_page.get('utm_content')
+#         utm_term = utm_from_referrer.get('utm_term') or utm_from_page.get('utm_term')
 
-        dl_url = parsed_params.get('dl', '')
-        dl_params = {k: v[0] for k, v in parse_qs(urlparse(dl_url).query).items()}
-        sleecid_val = dl_params.get('sleecid')
+#         dl_url = parsed_params.get('dl', '')
+#         dl_params = {k: v[0] for k, v in parse_qs(urlparse(dl_url).query).items()}
+#         sleecid_val = dl_params.get('sleecid')
 
-        custom_data = data.get('custom_data', {})
+#         custom_data = data.get('custom_data', {})
 
-        platform_identifiers = screen_resolution + "|" + user_region + "|" + user_language
+#         platform_identifiers = screen_resolution + "|" + user_region + "|" + user_language
 
-        entry = {
-            'Distinct_ID': int(get_next_id_from_supabase_compatible_all(name='SGTM_Payload', column='Distinct_ID')),
-            'event_name': event_name,
-            'event_id': event_id,
-            'event_time': get_uae_current_date(),
+#         entry = {
+#             'Distinct_ID': int(get_next_id_from_supabase_compatible_all(name='SGTM_Payload', column='Distinct_ID')),
+#             'event_name': event_name,
+#             'event_id': event_id,
+#             'event_time': get_uae_current_date(),
 
-            'user_data': user_data,
-            'client_info': user_address,
-            'custom_data': custom_data,
-            'marketing_parameters': context,
-            'platform_identifiers': platform_identifiers,
-            'google': client_id,
-            'snapchat': referrer,
-            'tiktok': page_url,
+#             'user_data': user_data,
+#             'client_info': user_address,
+#             'custom_data': custom_data,
+#             'marketing_parameters': context,
+#             'platform_identifiers': platform_identifiers,
+#             'google': client_id,
+#             'snapchat': referrer,
+#             'tiktok': page_url,
 
-            'email': email,
-            'phone': phone,
-            'first_name': first_name,
-            'last_name': last_name,
-            'user_name': user_name,
+#             'email': email,
+#             'phone': phone,
+#             'first_name': first_name,
+#             'last_name': last_name,
+#             'user_name': user_name,
 
-            'click_id': user_id,
-            'sleecid': sleecid_val,
+#             'click_id': user_id,
+#             'sleecid': sleecid_val,
 
-            'utm_source': utm_source.strip().lower() if utm_source else '',
-            'utm_medium': utm_medium.strip().lower().replace('+', ' ') if utm_medium else '',
-            'utm_campaign': utm_campaign.strip().lower().replace('+', ' ') if utm_campaign else '',
-            'utm_content': utm_content.strip().lower().replace('+', ' ') if utm_content else '',
-            'utm_term': utm_term.strip().lower().replace('+', ' ') if utm_term else '',
-        }
+#             'utm_source': utm_source.strip().lower() if utm_source else '',
+#             'utm_medium': utm_medium.strip().lower().replace('+', ' ') if utm_medium else '',
+#             'utm_campaign': utm_campaign.strip().lower().replace('+', ' ') if utm_campaign else '',
+#             'utm_content': utm_content.strip().lower().replace('+', ' ') if utm_content else '',
+#             'utm_term': utm_term.strip().lower().replace('+', ' ') if utm_term else '',
+#         }
 
-        batch_insert_to_supabase(
-            pd.DataFrame([entry]), 'SGTM_Payload'
-        )
+#         batch_insert_to_supabase(
+#             pd.DataFrame([entry]), 'SGTM_Payload'
+#         )
 
-        print(
-            f"[SGTM WEBHOOK] Successfully saved "
-            f"{event_name} | {event_id} | SleeCID: {sleecid_val}"
-        )
+#         print(
+#             f"[SGTM WEBHOOK] Successfully saved "
+#             f"{event_name} | {event_id} | SleeCID: {sleecid_val}"
+#         )
 
-        return JsonResponse({
-            'status': 'success',
-            'received_id': event_id
-        }, status=200)
+#         return JsonResponse({
+#             'status': 'success',
+#             'received_id': event_id
+#         }, status=200)
 
-    except json.JSONDecodeError:
-        return JsonResponse({'error': 'Invalid JSON body'}, status=400)
+#     except json.JSONDecodeError:
+#         return JsonResponse({'error': 'Invalid JSON body'}, status=400)
 
-    except Exception as e:
-        print(f"[SGTM WEBHOOK ERROR] {str(e)}")
+#     except Exception as e:
+#         print(f"[SGTM WEBHOOK ERROR] {str(e)}")
 
-        return JsonResponse({
-            'error': 'Internal server error',
-            'details': str(e)
-        }, status=500)
+#         return JsonResponse({
+#             'error': 'Internal server error',
+#             'details': str(e)
+#         }, status=500)
 
-from collections import Counter
+# from collections import Counter
 
-def sgtm_table_view(request):
-    # 1. Extract GET Parameters
-    event_name = request.GET.get("event_name")
-    limit = min(int(request.GET.get("limit", 100)), 5000)
+# def sgtm_table_view(request):
+#     # 1. Extract GET Parameters
+#     event_name = request.GET.get("event_name")
+#     limit = min(int(request.GET.get("limit", 100)), 5000)
     
-    date_after = request.GET.get("date_after")
-    date_end = request.GET.get("date_end")
+#     date_after = request.GET.get("date_after")
+#     date_end = request.GET.get("date_end")
     
-    # Cleaning T from datetime-local inputs
-    if date_after: date_after = date_after.replace("T", " ")
-    if date_end: date_end = date_end.replace("T", " ")
+#     # Cleaning T from datetime-local inputs
+#     if date_after: date_after = date_after.replace("T", " ")
+#     if date_end: date_end = date_end.replace("T", " ")
 
-    email_search   = request.GET.get("email", "")
-    phone_search   = request.GET.get("phone", "")
-    sleecid        = request.GET.get("sleecid", "")
-    client_id      = request.GET.get("client_id", "")
-    utm_source     = request.GET.get("utm_source", "")
-    sort_field     = request.GET.get("sort_by", "Distinct_ID")
-    action         = request.GET.get("action", "filter")
+#     email_search   = request.GET.get("email", "")
+#     phone_search   = request.GET.get("phone", "")
+#     sleecid        = request.GET.get("sleecid", "")
+#     client_id      = request.GET.get("client_id", "")
+#     utm_source     = request.GET.get("utm_source", "")
+#     sort_field     = request.GET.get("sort_by", "Distinct_ID")
+#     action         = request.GET.get("action", "filter")
 
-    # 2. Build Filters for SGTM_Payload columns
-    filters = {}
-    # Change this in your view:
-    selected_events = request.GET.getlist("event_type")
-    if selected_events:
-        filters["event_name"] = ("in", selected_events)
+#     # 2. Build Filters for SGTM_Payload columns
+#     filters = {}
+#     # Change this in your view:
+#     selected_events = request.GET.getlist("event_type")
+#     if selected_events:
+#         filters["event_name"] = ("in", selected_events)
 
-    # if event_name:
-    #     filters["event_name"] = ("eq", event_name)
+#     # if event_name:
+#     #     filters["event_name"] = ("eq", event_name)
 
-    if utm_source and utm_source != "None":
-        filters["utm_source"] = ("eq", utm_source)
+#     if utm_source and utm_source != "None":
+#         filters["utm_source"] = ("eq", utm_source)
 
-    if phone_search and phone_search != "None":
-        filters["phone"] = ("eq", phone_search)
+#     if phone_search and phone_search != "None":
+#         filters["phone"] = ("eq", phone_search)
 
-    if sleecid and sleecid != "None":
-        filters["sleecid"] = ("eq", sleecid)
+#     if sleecid and sleecid != "None":
+#         filters["sleecid"] = ("eq", sleecid)
 
-    if client_id and client_id != "None":
-        client_id = '"' + client_id + '"'
-        filters["google"] = ("eq", client_id)
+#     if client_id and client_id != "None":
+#         client_id = '"' + client_id + '"'
+#         filters["google"] = ("eq", client_id)
 
-    # Date Range Logic
-    if date_after and not date_end:
-        if len(date_after) == 10: date_after += "T00:00:00"
-        filters["event_time"] = ("gte", date_after)
+#     # Date Range Logic
+#     if date_after and not date_end:
+#         if len(date_after) == 10: date_after += "T00:00:00"
+#         filters["event_time"] = ("gte", date_after)
 
-    if date_end and not date_after:
-        if len(date_end) == 10: date_end += "T23:59:59"
-        filters["event_time"] = ("lte", date_end)
+#     if date_end and not date_after:
+#         if len(date_end) == 10: date_end += "T23:59:59"
+#         filters["event_time"] = ("lte", date_end)
 
-    if date_after and date_end:
-        if len(date_after) == 10: date_after += "T00:00:00"
-        elif len(date_after) == 16: date_after += ":00"
+#     if date_after and date_end:
+#         if len(date_after) == 10: date_after += "T00:00:00"
+#         elif len(date_after) == 16: date_after += ":00"
         
-        if len(date_end) == 10: date_end += "T23:59:59"
-        elif len(date_end) == 16: date_end += ":00"
+#         if len(date_end) == 10: date_end += "T23:59:59"
+#         elif len(date_end) == 16: date_end += ":00"
 
-        filters["event_time"] = ("between", date_after, date_end)
+#         filters["event_time"] = ("between", date_after, date_end)
 
-    # 3. Fetch Data
-    df = fetch_data_from_supabase_specific(
-        table_name="SGTM_Payload",
-        filters=filters,
-        order_by=sort_field,
-        limit=limit,
-    )
+#     # 3. Fetch Data
+#     df = fetch_data_from_supabase_specific(
+#         table_name="SGTM_Payload",
+#         filters=filters,
+#         order_by=sort_field,
+#         limit=limit,
+#     )
 
-    data = [] if df is None or df.empty else df.to_dict(orient="records")
+#     data = [] if df is None or df.empty else df.to_dict(orient="records")
 
-    # 4. Analytics: UTM Percentages
-    def to_pct(counter):
-        total = sum(counter.values())
-        return {k: round(v / total * 100, 2) for k, v in counter.items()} if total else {}
+#     # 4. Analytics: UTM Percentages
+#     def to_pct(counter):
+#         total = sum(counter.values())
+#         return {k: round(v / total * 100, 2) for k, v in counter.items()} if total else {}
 
-    sources = [r["utm_source"] for r in data if r.get("utm_source")]
-    campaigns = [r["utm_campaign"] for r in data if r.get("utm_campaign")]
+#     sources = [r["utm_source"] for r in data if r.get("utm_source")]
+#     campaigns = [r["utm_campaign"] for r in data if r.get("utm_campaign")]
 
-    # 5. Handle Excel Export
-    if action == "export_excel" and df is not None:
-        from openpyxl import Workbook
-        wb = Workbook()
-        ws = wb.active
-        ws.title = "SGTM Data"
-        headers = list(df.columns)
-        ws.append(headers)
-        for _, row in df.iterrows():
-            ws.append([str(row[h]) if row[h] is not None else "" for h in headers])
+#     # 5. Handle Excel Export
+#     if action == "export_excel" and df is not None:
+#         from openpyxl import Workbook
+#         wb = Workbook()
+#         ws = wb.active
+#         ws.title = "SGTM Data"
+#         headers = list(df.columns)
+#         ws.append(headers)
+#         for _, row in df.iterrows():
+#             ws.append([str(row[h]) if row[h] is not None else "" for h in headers])
         
-        response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        response["Content-Disposition"] = "attachment; filename=sgtm_export.xlsx"
-        wb.save(response)
-        return response
+#         response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+#         response["Content-Disposition"] = "attachment; filename=sgtm_export.xlsx"
+#         wb.save(response)
+#         return response
 
-    # 6. Prepare Context
-    context = {
-        "data": data,
-        "row_count": len(df) if df is not None else 0,
-        "selected_event_name": event_name,
-        "selected_limit": limit,
-        "selected_date": date_after,
-        "selected_date_end": date_end,
-        "email_search": email_search,
-        "phone_search": phone_search,
-        "sleecid": sleecid,
-        "client_id": client_id,
-        "utm_source": utm_source,
-        "sort_field": sort_field,
-        "utm_source_labels": json.dumps(list(to_pct(Counter(sources)).keys())),
-        "utm_source_values": json.dumps(list(to_pct(Counter(sources)).values())),
-        "utm_campaign_labels": json.dumps(list(to_pct(Counter(campaigns)).keys())),
-        "utm_campaign_values": json.dumps(list(to_pct(Counter(campaigns)).values())),
-    }
+#     # 6. Prepare Context
+#     context = {
+#         "data": data,
+#         "row_count": len(df) if df is not None else 0,
+#         "selected_event_name": event_name,
+#         "selected_limit": limit,
+#         "selected_date": date_after,
+#         "selected_date_end": date_end,
+#         "email_search": email_search,
+#         "phone_search": phone_search,
+#         "sleecid": sleecid,
+#         "client_id": client_id,
+#         "utm_source": utm_source,
+#         "sort_field": sort_field,
+#         "utm_source_labels": json.dumps(list(to_pct(Counter(sources)).keys())),
+#         "utm_source_values": json.dumps(list(to_pct(Counter(sources)).values())),
+#         "utm_campaign_labels": json.dumps(list(to_pct(Counter(campaigns)).keys())),
+#         "utm_campaign_values": json.dumps(list(to_pct(Counter(campaigns)).values())),
+#     }
 
-    return render(request, "Demo/sgtm_table.html", context)
+#     return render(request, "Demo/sgtm_table.html", context)
